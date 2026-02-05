@@ -1,0 +1,20 @@
+<%= form_with url: search_path, method: :get, local: true, class: "search_form" do |f| %>
+  <%= f.text_field :q, value: params[:q], placeholder: "キーワード検索" %>
+
+  <%= f.select :match,
+    options_for_select(
+      [["部分一致", "partial"], ["完全一致", "exact"], ["前方一致", "prefix"], ["後方一致", "suffix"]],
+      params[:match] || "partial"
+    )
+  %>
+
+  <%= f.select :scope,
+    options_for_select([["Books", "books"], ["Users", "users"]], params[:scope] || "books")
+  %>
+
+  <%= f.submit "検索" %>
+
+  <% if params[:q].present? %>
+    <%= link_to "クリア", search_path %>
+  <% end %>
+<% end %>

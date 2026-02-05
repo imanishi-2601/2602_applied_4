@@ -1,0 +1,59 @@
+<h1>検索結果</h1>
+
+<%= render "shared/search_form" %>
+
+<% if params[:q].blank? %>
+  <p>キーワードを入力してください</p>
+
+<% elsif @scope == "books" %>
+  <% if @books.any? %>
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th></th>
+          <th>Title</th>
+          <th>Opinion</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @books.each do |book| %>
+          <tr>
+            <td>
+              <% if book.user.profile_image.attached? %>
+                <%= image_tag book.user.profile_image, width: 80, height: 80, alt: "" %>
+              <% else %>
+                <div class="no-image">NO IMAGE</div>
+              <% end %>
+            </td>
+            <td><%= link_to book.title, book_path(book) %></td>
+            <td><%= book.body %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>該当する投稿はありません</p>
+  <% end %>
+
+<% elsif @scope == "users" %>
+  <% if @users.any? %>
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Introduction</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% @users.each do |user| %>
+          <tr>
+            <td><%= link_to user.name, user_path(user) %></td>
+            <td><%= user.introduction %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% else %>
+    <p>該当するユーザーはありません</p>
+  <% end %>
+<% end %>

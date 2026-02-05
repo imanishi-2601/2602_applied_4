@@ -5,6 +5,7 @@ class BooksController < ApplicationController
   def index
     @user     = Current.session.user          # 左カラム User info
     @new_book = Book.new                      # 左カラム New bookフォーム
+    @book     = Book.new                    # 左カラム New bookフォーム（エラーメッセージ用）
     @books    = Book.includes(:user, :comments).all      # 右：Books一覧
     @comment  = Comment.new
   end
@@ -20,6 +21,7 @@ class BooksController < ApplicationController
       @books = Book.includes(:user).all
       render :index, status: :unprocessable_entity
     end
+
   end
 
   def show
@@ -46,6 +48,23 @@ class BooksController < ApplicationController
     # @book は set_book で取得済み
     @book.destroy
     redirect_to books_path, notice: "Book deleted!", status: :see_other
+    @follow.destroy
+    redirect_back to books_path, notice: "フォローを解除しました"
+  end
+
+  def search
+    @q = params[:q].to_s.strip
+
+    @books = Book.includes(:user).order(created_at: :desc)
+
+    if @q.present?
+      @books = @books.where(
+        "title LIKE :q OR body LIKE :q",
+        q: "%#{@q}%"
+      )
+    else
+      @books = Book.none
+    end
   end
 
   private

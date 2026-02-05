@@ -1,0 +1,73 @@
+
+
+    <!-- 右：Books一覧 -->
+    <div class="col-md-8 offset-md-1 user-right">
+    <% if Current.user %>
+      <div class="search_form">
+        <%= form_with url: search_books_path, local: true, method: :get do |f| %>
+          <%= f.text_field :q, value: params[:q], placeholder: "キーワード検索" %>
+          <%= f.submit "検索" %>
+          <% if params[:q].present? %>
+            <%= link_to "クリア", books_path %>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+      <h1>Books</h1>
+
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th class="book-image"></th>
+            <th>Title</th>
+            <th>Opinion</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @books.each do |book| %>
+            <tr>
+              <td class="pe-4">
+                <%= link_to user_path(book.user), class: "user-card-link" do %>
+                  <div class="avatar-box">
+                    <% if book.user.profile_image.attached? %>
+                      <%= image_tag book.user.profile_image, width: 80, height: 80, alt: "" %>
+                    <% else %>
+                      <div class="no-image">NO IMAGE</div>
+                    <% end %>
+                  </div>
+                <% end %>
+              </td>
+
+              <td><%= link_to book.title, book_path(book) %></td>
+              <td><%= book.body %></td>
+<td class="favorite-cell">
+  <div class="book-actions">
+    <% liked = book.favorites.exists?(user_id: Current.session.user.id) %>
+
+    <%= button_to book_favorite_path(book),
+        method: liked ? :delete : :post,
+        class: "favorite-btn #{liked ? 'is-liked' : 'is-unliked'}",
+        form_class: "favorite-form" do %>
+
+      <% if liked %>
+        <i class="bi bi-heart-fill favorite-liked"></i>
+      <% else %>
+        <i class="bi bi-heart favorite-icon"></i>
+      <% end %>
+
+      <span class="favorite-count"><%= book.favorites.count %></span>
+    <% end %>
+
+    <span class="comment-count">コメント数：<%= book.comments.size %></span>
+  </div>
+</td>
+
+            </tr>
+          <% end %>
+
+
+        </tbody>
+      </table>
+    </div>

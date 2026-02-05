@@ -7,18 +7,29 @@ Rails.application.routes.draw do
 
   resource :session
   resources :passwords, param: :token
+
   resources :books, only: [:index, :show, :create, :edit, :update, :destroy] do
+    collection do
+      get :search
+    end
+
     resource :favorite, only: [:create, :destroy]
-  end
-  resources :books do
     resources :comments, only: [:create, :destroy]
+  end
+
+
+  resources :users do
+    member do
+      post :follow
+      delete :unfollow
+    end
   end
 
 
   root "homes#top"
   get "home/about", to: "homes#about"
-  get  "/users/sign_up", to: "users#new"
-  post "/users/sign_up", to: "users#create"
+
+  get "search", to: "search#index"
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
